@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Banco Digital Internacional</title>
+<style>
+:root{--purple:#681fce;--deep:#45119a;--bg:#f6f4fa;--ink:#241b31;--muted:#81788c;--line:#eee9f5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}
+header{background:linear-gradient(130deg,var(--deep),var(--purple));color:white;padding:22px max(20px,calc((100% - 1000px)/2)) 28px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:19px;font-weight:800;letter-spacing:.2px}.sim{font-size:10px;font-weight:800;letter-spacing:1px;border:1px solid #ffffff70;border-radius:30px;padding:6px 9px;background:#ffffff18}
+main{max-width:1000px;margin:22px auto;padding:0 16px}.welcome{font-size:13px;color:#e7d9ff;margin-top:24px}.balance{font-size:36px;font-weight:750;margin:5px 0 2px;letter-spacing:-1px}.sub{font-size:12px;color:#e5d7ff}
+.accountbar{margin-top:18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}select,input{font:inherit;border:1px solid var(--line);border-radius:11px;padding:12px;background:white;color:var(--ink);width:100%}.accountbar select{max-width:260px;border-color:#ffffff70;background:#ffffff18;color:white}.accountbar option{color:#241b31;background:white}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}button{border:0;border-radius:11px;padding:11px 15px;font-weight:700;cursor:pointer;background:#eee6fb;color:var(--deep)}button.active,button.primary{background:var(--purple);color:white}button:disabled{opacity:.45;cursor:not-allowed}
+.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 5px 24px #32115b08}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:18px}.stat{padding:16px;border-radius:14px;background:#faf8fd}.stat small{color:var(--muted)}.stat strong{display:block;font-size:23px;margin-top:5px}.section-title{font-size:17px;font-weight:800;margin:0 0 15px}.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0}.muted{font-size:12px;color:var(--muted);margin-top:4px}.positive{color:#18865b;font-weight:750}.negative{color:#c04455;font-weight:750}.form{display:grid;gap:13px;max-width:520px}.field{display:grid;gap:6px}.field label{font-size:12px;font-weight:750;color:#61576e}.notice{padding:11px 13px;border-radius:11px;background:#f3edff;color:var(--deep);font-size:13px;margin-top:12px}.tag{font-size:10px;font-weight:800;color:#67419a;background:#f2ebfc;padding:5px 8px;border-radius:20px;letter-spacing:.5px}.profile-note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:14px}.empty{padding:24px;text-align:center;color:var(--muted);font-size:13px}.hidden{display:none!important}
+@media(max-width:600px){.balance{font-size:31px}.grid{grid-template-columns:1fr 1fr}.panel{padding:16px}header{padding-top:18px}}
+</style></head>
+<body>
+<header>
+ <div class="top"><div class="brand">◈ BANCO DIGITAL INTERNACIONAL</div><span class="sim">SIMULADOR</span></div>
+ <div class="welcome">OLÁ, <span id="hello">RAUL</span></div>
+ <div class="balance" id="balance">R$ 25.000,00</div>
+ <div class="sub">Saldo da conta selecionada</div>
+ <div class="accountbar"><select id="activeAccount" aria-label="Selecionar conta"></select></div>
+</header>
+<main>
+<nav>
+ <button class="active" data-tab="home">Início</button><button data-tab="transfer">Transferir</button><button data-tab="accounts">Contas</button><button data-tab="history">Extrato</button><button data-tab="profile">Perfil</button>
+</nav>
+<section id="home" class="panel">
+ <div class="grid"><div class="stat"><small>Participantes</small><strong id="count">3</strong></div><div class="stat"><small>Movimentações</small><strong id="txcount">0</strong></div></div>
+ <h2 class="section-title">Atividade recente</h2><div id="recent"></div>
+</section>
+<section id="transfer" class="panel hidden">
+ <h2 class="section-title">Nova transferência</h2>
+ <div class="form">
+  <div class="field"><label>De</label><select id="from"></select></div>
+  <div class="field"><label>Para</label><select id="to"></select></div>
+  <div class="field"><label>Valor (R$ virtuais)</label><input id="amount" type="number" min="0.01" step="0.01" placeholder="0,00"></div>
+  <button class="primary" id="send">Confirmar transferência simulada</button><div id="transferMsg" aria-live="polite"></div>
+ </div>
+</section>
+<section id="accounts" class="panel hidden">
+ <h2 class="section-title">Contas dos participantes</h2><div id="accountList"></div>
+ <h3 style="font-size:15px;margin:22px 0 12px">Adicionar participante</h3>
+ <div class="form"><div class="field"><label>Nome ou apelido</label><input id="newName" maxlength="28" placeholder="Ex.: Paulista"></div><div class="field"><label>Saldo inicial (R$ virtuais)</label><input id="newBalance" type="number" min="0" step=".01" value="0"></div><button class="primary" id="add">Criar conta fictícia</button><div id="addMsg" aria-live="polite"></div></div>
+</section>
+<section id="history" class="panel hidden"><h2 class="section-title">Extrato</h2><div id="transactions"></div></section>
+<section id="profile" class="panel hidden">
+ <h2 class="section-title">Perfil e informações</h2><div class="row"><span>Instituição</span><strong>Banco Digital Internacional</strong></div><div class="row"><span>Tipo de ambiente</span><span class="tag">SIMULADOR</span></div><div class="row"><span>Moeda</span><strong>Real virtual (R$ V)</strong></div>
+ <p class="profile-note">Este é um ambiente de brincadeira. Os saldos e transferências são fictícios, não têm valor monetário e não se conectam a bancos, PIX ou sistemas de pagamento reais.</p>
+ <button id="reset" style="margin-top:12px">Restaurar dados de demonstração</button>
+</section>
+<p class="profile-note" style="text-align:center">SIMULADOR • SEM VALOR MONETÁRIO • NÃO REALIZA PIX</p>
+</main>
+<script>
+const initial=()=>({accounts:[{id:1,name:"Raul",balance:25000},{id:2,name:"Paulista",balance:5000},{id:3,name:"Doutor",balance:1200}],transactions:[],active:1,nextId:4});
+let state;try{state=JSON.parse(localStorage.getItem("bdi-demo-state"))||initial()}catch{state=initial()}
+const $=id=>document.getElementById(id), money=n=>n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"}), esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function save(){localStorage.setItem("bdi-demo-state",JSON.stringify(state));render()}
+function options(el,exclude){el.innerHTML=state.accounts.filter(a=>a.id!==exclude).map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join("")}
+function render(){
+ const active=state.accounts.find(a=>a.id===state.active)||state.accounts[0];if(!active)return;
+ $("hello").textContent=active.name.toUpperCase();$("balance").textContent=money(active.balance);$("count").textContent=state.accounts.length;$("txcount").textContent=state.transactions.length;
+ options($("activeAccount"));$("activeAccount").value=active.id;options($("from"));$("from").value=active.id;options($("to"),active.id);
+ $("recent").innerHTML=state.transactions.slice(0,4).map(t=>txHtml(t)).join("")||'<div class="empty">Nenhuma movimentação por enquanto.</div>';
+ $("transactions").innerHTML=state.transactions.map(t=>txHtml(t,true)).join("")||'<div class="empty">Seu extrato está vazio.</div>';
+ $("accountList").innerHTML=state.accounts.map(a=>`<div class="row"><div><strong>${esc(a.name)}</strong><div class="muted">Conta demonstrativa #${a.id}</div></div><strong>${money(a.balance)}</strong></div>`).join("");
+}
+function txHtml(t,full=false){return `<div class="row"><div><strong>${esc(t.from)} → ${esc(t.to)}</strong><div class="muted">${esc(t.date)} · transferência simulada</div></div><div style="text-align:right"><strong>${money(t.amount)}</strong>${full?'<div class="muted">SEM VALOR MONETÁRIO</div>':''}</div></div>`}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll("main section").forEach(s=>s.classList.toggle("hidden",s.id!==b.dataset.tab))}));
+$("activeAccount").addEventListener("change",e=>{state.active=Number(e.target.value);render()});
+$("from").addEventListener("change",e=>options($("to"),Number(e.target.value)));
+$("send").addEventListener("click",()=>{let from=state.accounts.find(a=>a.id===Number($("from").value)),to=state.accounts.find(a=>a.id===Number($("to").value)),amount=Math.round(Number($("amount").value)*100)/100;if(!from||!to||!Number.isFinite(amount)||amount<=0||amount>from.balance){$("transferMsg").innerHTML='<div class="notice">Confira as contas e o valor. O saldo virtual precisa ser suficiente.</div>';return}from.balance=Math.round((from.balance-amount)*100)/100;to.balance=Math.round((to.balance+amount)*100)/100;state.transactions.unshift({from:from.name,to:to.name,amount,date:new Date().toLocaleString("pt-BR")});state.active=from.id;$("amount").value="";$("transferMsg").innerHTML='<div class="notice">Transferência simulada registrada com sucesso.</div>';save()});
+$("add").addEventListener("click",()=>{let name=$("newName").value.trim(),balance=Math.round(Number($("newBalance").value)*100)/100;if(!name||!Number.isFinite(balance)||balance<0||balance>1000000){$("addMsg").innerHTML='<div class="notice">Informe um nome e um saldo inicial válido.</div>';return}if(state.accounts.some(a=>a.name.toLowerCase()===name.toLowerCase())){$("addMsg").innerHTML='<div class="notice">Já existe um participante com esse nome.</div>';return}state.accounts.push({id:state.nextId++,name,balance});state.active=state.accounts[state.accounts.length-1].id;$("newName").value="";$("newBalance").value="0";$("addMsg").innerHTML='<div class="notice">Conta fictícia criada!</div>';save()});
+$("reset").addEventListener("click",()=>{if(confirm("Restaurar as contas e apagar o histórico desta demonstração?")){state=initial();save()}});
+render();
+</script></body></html>
